@@ -90,7 +90,8 @@ export async function generate(
       Number(process.env.AI_MAX_REQUESTS_PER_DAY || 100),
       86400000,
     );
-    if (kind === "analysis") await quota("analysis-global-day", Number(process.env.AI_MAX_REQUESTS_PER_DAY || 100), 86400000);
+    await quota("ai-global-min", Number(process.env.AI_MAX_REQUESTS_PER_MINUTE || 10), 60000);
+    await quota("ai-global-day", Number(process.env.AI_MAX_REQUESTS_PER_DAY || 100), 86400000);
     let res;
     try {
       res = await transport(url.href.replace(/\/$/, "") + "/chat/completions", {

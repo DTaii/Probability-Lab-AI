@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import { Login } from "@/components/Login";
 import { desktop, teacher } from "@/lib/server/auth";
 import { demo } from "@/lib/server/store";
 import { names } from "@/lib/simulation";
@@ -27,6 +26,6 @@ export default async function Page({
   )
     notFound();
   const owner = await teacher();
-  if (p[0] === "settings" && !owner) return <Login demo={demo()} />;
+
   return <Teacher showLogout={Boolean(owner) && !desktop()} path={p} demo={demo()} />;
 }

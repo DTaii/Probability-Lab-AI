@@ -113,7 +113,6 @@ export async function POST(req: NextRequest) {
       return ok(await generate("analysis", JSON.stringify(stats), room.owner));
     }
     const account = await teacher();
-    if (!account && d.op === "ai" && d.action !== "analysis") return NextResponse.json({error:"Chức năng gọi AI này cần tài khoản giáo viên."},{status:401});
     const owner = account || await browserOrganizer();
     if (d.op === "logout") {
       jar.delete("lab_teacher_v2");

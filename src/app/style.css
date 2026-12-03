@@ -962,3 +962,21 @@ svg {
 }
 @keyframes cube-cast{0%{transform:translateY(3px) rotateX(-290deg) rotateY(-410deg)}40%{transform:translateY(-24px) rotateX(-165deg) rotateY(-210deg)}85%{transform:translateY(2px) rotateX(-10deg) rotateY(-29deg)}100%{transform:rotateX(-17deg) rotateY(-20deg)}}
 @keyframes coin-cast{0%{transform:rotateY(-14deg) rotateX(-720deg)}45%{transform:translateY(-38px) rotateY(22deg) rotateX(-360deg)}88%{transform:translateY(2px) rotateY(-22deg) rotateX(-23deg)}100%{transform:rotateY(-14deg)}}
+.observations {width:100%;border-spacing:0;border:1px solid #dbe5f1;border-radius:9px;overflow:hidden;font-variant-numeric:tabular-nums}
+.observations th,.observations td {padding:7px 9px;text-align:right;border-bottom:1px solid #e3eaf2}
+.observations th:first-child {text-align:left;overflow-wrap:anywhere}
+.observations thead {background:#edf3fc;color:#36547c;font-size:.86em}
+.observations tbody th {font-weight:550}
+.observations tbody tr:nth-child(even) {background:#f8fafd}
+.observations tfoot {background:#eff5ff;color:#254f8f;font-weight:700}
+.observations tfoot :is(th,td) {border-bottom:0}
+.observation-chart {margin:0;font-variant-numeric:tabular-nums}
+.observation-chart figcaption,.observation-series>div:first-child,.observation-axis {display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.observation-chart figcaption {font-weight:650;margin-bottom:12px}
+.observation-chart figcaption span,.observation-series span,.observation-axis {font-size:12px;color:#516582;font-weight:500}
+.observation-series {margin:10px 0}
+.observation-series strong {overflow-wrap:anywhere;font-weight:600}
+.observation-track {height:10px;border-radius:4px;background:#edf2f9;overflow:hidden;position:relative;margin-top:4px}
+.observation-track::after {content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px dashed #879fbd99}
+.observation-track i {height:100%;display:block;background:#3875d7;border-radius:4px}
+@media(prefers-reduced-motion:no-preference){.observation-track i{transition:width .3s ease-out}}

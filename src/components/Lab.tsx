@@ -24,6 +24,9 @@ import {
 import { Full } from "./common";
 import { Model, Die } from "./Model";
 import slides from "@/content/lesson.json";
+function percent(count:number, total:number) {
+  return total ? (count / total).toLocaleString("vi-VN", {style:"percent", maximumFractionDigits:1}) : "—";
+}
 export function LabScreen({
   lab,
   initialHide = false,
@@ -316,7 +319,7 @@ export function LabScreen({
             <div className="tabs">
               {["Bảng", "Biểu đồ", "Lịch sử"].map((t) => (
                 <button
-                  className={tab === t ? "selected" : ""}
+                  aria-pressed={tab === t} className={tab === t ? "selected" : ""}
                   key={t}
                   onClick={() => setTab(t)}
                 >
@@ -329,22 +332,33 @@ export function LabScreen({
                 {log.slice(-100).join(" · ") || "Chưa có kết quả"}
                 {log.length > 100 ? " (100 lượt cuối)" : ""}
               </p>
+            ) : tab === "Bảng" ? (
+              <table className="observations" aria-label="Bảng dữ liệu quan sát">
+                <thead><tr><th scope="col">Kết quả</th><th scope="col">Số lần</th><th scope="col">Tỉ lệ</th></tr></thead>
+                <tbody>{os.map(v => <tr key={v}>
+                  <th scope="row">{v}</th>
+                  <td>{hide ? "?" : counts[v] || 0}</td>
+                  <td>{hide ? "?" : percent(counts[v] || 0, log.length)}</td>
+                </tr>)}</tbody>
+                <tfoot><tr><th scope="row">Tổng</th><td>{log.length}</td><td>{percent(log.length, log.length)}</td></tr></tfoot>
+              </table>
             ) : hide ? (
-              <p>Đọc nhật ký để tự lập bảng.</p>
+              <p>Mở Lịch sử để tự đếm. Tắt chế độ bài tập để xem biểu đồ.</p>
             ) : (
-              os.map((v) => (
-                <div className="stat" key={v}>
-                  <span>{v}</span>
-                  {tab === "Biểu đồ" && (
-                    <meter
-                      min={0}
-                      max={Math.max(1, ...Object.values(counts))}
-                      value={counts[v] || 0}
-                    />
-                  )}
-                  <b>{counts[v] || 0}</b>
-                </div>
-              ))
+              <figure className="observation-chart">
+                <figcaption>Tỉ lệ xuất hiện <span>{log.length} lượt thử</span></figcaption>
+                {os.map(v => {
+                  const count = counts[v] || 0;
+                  const share = log.length ? 100 * count / log.length : 0;
+                  return <div className="observation-series" key={v}>
+                    <div><strong>{v}</strong><span>{count} lần · {percent(count, log.length)}</span></div>
+                    <div className="observation-track" role="meter" aria-label={v} aria-valuemin={0} aria-valuemax={100} aria-valuenow={share} aria-valuetext={count+" lần trên "+log.length+" lượt"}>
+                      <i style={{width:share+"%"}} />
+                    </div>
+                  </div>;
+                })}
+                <div className="observation-axis" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
+              </figure>
             )}
           </details>
           {lab === "coin" && (

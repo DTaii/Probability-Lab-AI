@@ -14,8 +14,9 @@ test("Sáu mô hình, bài giảng, mẫu và giao diện mobile", async ({ page
     await page.getByLabel("Số lượt").selectOption("20");
     await page.getByRole("button", { name: action, exact: true }).click();
     await expect(page.getByText("20 lượt thử")).toBeVisible();
+    await expect(page.getByRole("table", {name:"Bảng dữ liệu quan sát"}).getByRole("row", {name:/Tổng/})).toContainText("20");
     await page.getByRole("button", { name: "Biểu đồ", exact: true }).click();
-    await expect(page.locator("meter").first()).toBeVisible();
+    await expect(page.getByRole("meter").first()).toBeVisible();
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -51,4 +52,19 @@ test("Sáu mô hình, bài giảng, mẫu và giao diện mobile", async ({ page
   );
   expect(saved.game.questions.length).toBe(1);
   await page.request.post("/api/lab", { data: { op: "forget", id: saved.id } });
+});
+
+test("Bảng và biểu đồ trong bài giảng dùng cùng số liệu", async ({page}) => {
+  await page.goto("/teacher/lesson");
+  const table = page.getByRole("table", {name:"Bảng dữ liệu quan sát"});
+  await expect(table.locator("tfoot")).toContainText("—");
+  await page.getByRole("button",{name:"Gieo xúc xắc",exact:true}).click();
+  await expect(table.locator("tfoot td").first()).toHaveText("1");
+  const counts = await table.locator("tbody tr td:first-of-type").allTextContents();
+  expect(counts.map(Number).reduce((sum,n)=>sum+n,0)).toBe(1);
+  await page.getByRole("button",{name:"Biểu đồ",exact:true}).click();
+  await expect(page.getByRole("meter")).toHaveCount(6);
+  expect(await page.locator('[role="meter"][aria-valuenow="100"]').count()).toBe(1);
+  await page.getByRole("button",{name:"Đặt lại"}).click();
+  await expect(page.locator('[role="meter"][aria-valuenow="0"]')).toHaveCount(6);
 });

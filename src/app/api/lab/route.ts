@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { z } from "zod";
 import { saveTemplate, templates, forgetTemplate } from "@/lib/server/library";
 import { game } from "@/lib/schema";
-import { login, setSession, teacher } from "@/lib/server/auth";
+import { browserOrganizer, login, setSession, teacher } from "@/lib/server/auth";
 import {
   demo,
   token,
@@ -100,12 +100,13 @@ export async function POST(req: NextRequest) {
       const r = await readRoom(d.id);
       return ok({ ...view(r, player(r, session)), signal: r.invite });
     }
-    const owner = await teacher();
-    if (!owner)
+    const account = await teacher();
+    if (!account && ["ai", "settings", "logout"].includes(d.op))
       return NextResponse.json(
         { error: "Vui lòng đăng nhập giáo viên." },
         { status: 401 },
       );
+    const owner = account || await browserOrganizer();
     if (d.op === "logout") {
       jar.delete("lab_teacher_v2");
       return ok({ ok: true });

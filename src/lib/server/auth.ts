@@ -63,3 +63,14 @@ export async function login(email: string, password: string) {
     data.session.expires_in,
   );
 }
+
+export async function browserOrganizer() {
+  const jar = await cookies();
+  let secret = jar.get("lab_organizer")?.value;
+  if (!secret || !/^[a-f0-9]{48}$/.test(secret)) {
+    secret = token();
+    await setSession("lab_organizer", secret, 365 * 86400);
+  }
+  const h = digest("organizer:" + secret);
+  return [h.slice(0,8),h.slice(8,12),"8"+h.slice(13,16),"a"+h.slice(17,20),h.slice(20,32)].join("-");
+}

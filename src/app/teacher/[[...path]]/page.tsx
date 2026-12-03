@@ -27,6 +27,6 @@ export default async function Page({
   )
     notFound();
   const owner = await teacher();
-  if (p.length && !["lesson", "lab"].includes(p[0]) && !owner) return <Login demo={demo()} />;
+  if (p[0] === "settings" && !owner) return <Login demo={demo()} />;
   return <Teacher showLogout={Boolean(owner) && !desktop()} path={p} demo={demo()} />;
 }

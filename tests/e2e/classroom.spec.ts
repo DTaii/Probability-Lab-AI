@@ -58,8 +58,9 @@ test("Giáo viên, hai học sinh, QR và đồng bộ thật trong Demo Local",
       await s.getByRole("button", { name: "Tham gia" }).click();
       await expect(s.getByText(/Chờ giáo viên bắt đầu/)).toBeVisible();
       expect(
-        (await s.request.post("/api/lab", { data: { op: "list" } })).status(),
-      ).toBe(401);
+        await (await s.request.post("/api/lab", { data: { op: "list" } })).json(),
+      ).toEqual([]);
+      expect((await s.request.post("/api/lab", {data:{op:"control",id,action:"start"}})).ok()).toBe(false);
     }),
   );
   await teacher.getByRole("button", { name: "Bắt đầu", exact: true }).click();

@@ -1,6 +1,6 @@
 # Thiết lập Supabase
 
-1. Tạo project Supabase bằng tài khoản của đơn vị vận hành và chọn gói phù hợp. Trong SQL Editor chạy toàn bộ 001_classroom.sql rồi 002_templates.sql ở supabase/migrations. Cần quyền tạo pg_cron và trigger trong project. Mỗi migration chạy một lần.
+1. Tạo project Supabase bằng tài khoản của đơn vị vận hành và chọn gói phù hợp. Trong SQL Editor chạy toàn bộ 001_classroom.sql rồi 002_templates.sql và 003_browser_organizers.sql ở supabase/migrations. Cần quyền tạo pg_cron và trigger trong project. Mỗi migration chạy một lần.
 2. Trong Authentication, tạo người dùng giáo viên bằng email và mật khẩu, xác nhận email theo cấu hình project. Sao chép UUID của tài khoản. Cấp quyền trong SQL Editor:
 
 ```sql
@@ -15,3 +15,5 @@ insert into public.teacher_profiles(id) values ('UUID-CUA-GIAO-VIEN');
 Dữ liệu của một phòng nằm trong một snapshot JSONB để câu hỏi, lượt thử, điểm và deadline được cập nhật cùng một lần ghi có điều kiện revision. Schema này ưu tiên lớp nhỏ và đơn giản hóa xóa dữ liệu theo phiên. SQLite local dùng cùng cấu trúc. Các kiểm tra quyền nằm trong route server trước khi sử dụng service role.
 
 Tham khảo cách quản lý topic và quyền nhận sự kiện. [Supabase Realtime Authorization](https://supabase.com/docs/guides/realtime/authorization) · [Database Broadcast](https://supabase.com/docs/guides/realtime/broadcast)
+
+Quản lý lớp không cần tài khoản. Nếu project đã chạy 001 và 002, chạy thêm 003_browser_organizers.sql trong SQL Editor. Dùng cùng trình duyệt để quản lý phòng đã tạo. Tài khoản giáo viên vẫn dùng cho AI và cài đặt.

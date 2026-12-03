@@ -46,7 +46,7 @@ function Tools() {
     </div>
   );
 }
-export function Teacher({ path, demo, desktop }: { path: string[]; demo: boolean; desktop:boolean }) {
+export function Teacher({ path, demo, showLogout }: { path: string[]; demo: boolean; showLogout:boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false),
     p = path[0] || "",
@@ -76,7 +76,7 @@ export function Teacher({ path, demo, desktop }: { path: string[]; demo: boolean
           <Link href="/teacher/settings">
             <Settings size={18} /> Cài đặt
           </Link>
-          {!desktop && <button
+          {showLogout && <button
             aria-label="Đăng xuất"
             onClick={async () => {
               await api("logout");

@@ -9,7 +9,7 @@ export default async function Page({
 }: {
   params: Promise<{ path?: string[] }>;
 }) {
-  if (!(await teacher())) return <Login demo={demo()} />;
+
   const p = (await params).path || [];
   if (
     p.length &&
@@ -26,5 +26,7 @@ export default async function Page({
         )))
   )
     notFound();
-  return <Teacher desktop={desktop()} path={p} demo={demo()} />;
+  const owner = await teacher();
+  if (p.length && !["lesson", "lab"].includes(p[0]) && !owner) return <Login demo={demo()} />;
+  return <Teacher showLogout={Boolean(owner) && !desktop()} path={p} demo={demo()} />;
 }

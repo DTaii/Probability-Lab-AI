@@ -42,7 +42,7 @@ export function Login({
                 email: f.get("email") || "",
                 password: f.get("password") || "",
               });
-              router.replace("/teacher"); router.refresh();
+              router.refresh();
             });
           }}
         >

@@ -101,13 +101,13 @@ test("Giáo viên, hai học sinh, QR và đồng bộ thật trong Demo Local",
   await teacher.request.post("/api/lab", { data: { op: "delete", id } });
 });
 test("40 học sinh HTTP cùng nộp dữ liệu thực nghiệm", async ({
-  request,
+  page,
   playwright,
   baseURL,
 }) => {
   const call = (op: string, data: object = {}) =>
-    request.post("/api/lab", { data: { op, ...data } });
-  await call("login",{email:"ngocbich",password:process.env.LAB_TEST_PASSWORD});
+    page.request.post("/api/lab", { data: { op, ...data } });
+
   const q = bank().find(
     (q) => q.config.lab === "coin" && q.mode === "probability",
   )!;
@@ -167,6 +167,12 @@ test("40 học sinh HTTP cùng nộp dữ liệu thực nghiệm", async ({
     expect(r.board.every((x: { points: number }) => x.points === 100)).toBe(
       true,
     );
+    await call("control", {id:host.id, action:"finish"});
+    await page.goto("/teacher/rooms/" + host.id);
+    await page.getByRole("button",{name:"Phân tích bằng AI"}).click();
+    await expect(page.locator("p[role=alert]")).toContainText("AI chưa được cấu hình");
+    const denied = await clients[0].post("/api/lab",{data:{op:"room_analysis",id:host.id}});
+    expect((await denied.json()).error).toContain("trình duyệt đã tạo phòng");
   } finally {
     await call("delete", { id: host.id });
     await Promise.all(clients.map((c) => c.dispose()));

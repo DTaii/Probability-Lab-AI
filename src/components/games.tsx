@@ -568,7 +568,7 @@ export function Host({ id }: { id: string }) {
                   disabled={a.busy}
                   onClick={() =>
                     a.run(async () =>
-                      setAnalysis(await api("ai", { id, action: "analysis" })),
+                      setAnalysis(await api("room_analysis", { id })),
                     )
                   }
                 >

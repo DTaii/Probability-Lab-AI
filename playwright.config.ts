@@ -13,7 +13,8 @@ export default defineConfig({
   webServer: {
     command: "node node_modules/next/dist/bin/next dev --webpack -H 127.0.0.1 -p 3101",
     url: "http://127.0.0.1:3101/teacher",
-    reuseExistingServer: true,
+    env: {AI_ENABLED:"false"},
+    reuseExistingServer: false,
     timeout: 120000,
   },
 });

@@ -100,6 +100,18 @@ export async function POST(req: NextRequest) {
       const r = await readRoom(d.id);
       return ok({ ...view(r, player(r, session)), signal: r.invite });
     }
+    if (d.op === "room_analysis" || (d.op === "ai" && d.action === "analysis")) {
+      const room = await readRoom(d.id);
+      const organizer = await browserOrganizer();
+      // Existing account-owned rooms retain their original owner.
+      if (room.owner !== organizer && room.owner !== await teacher())
+        throw Error("Hãy mở phòng trong trình duyệt đã tạo phòng.");
+      if (!["finished", "closed"].includes(room.status))
+        throw Error("Hãy kết thúc trò chơi trước.");
+      const stats = aggregate(room);
+      if (!stats.some(q => q.total > 0)) throw Error("Phòng cần có ít nhất một bài nộp để phân tích.");
+      return ok(await generate("analysis", JSON.stringify(stats), room.owner));
+    }
     const account = await teacher();
     if (!account && d.op === "ai" && d.action !== "analysis") return NextResponse.json({error:"Chức năng gọi AI này cần tài khoản giáo viên."},{status:401});
     const owner = account || await browserOrganizer();
@@ -153,14 +165,6 @@ export async function POST(req: NextRequest) {
     if (d.op === "delete") {
       await removeRoom(d.id, owner);
       return ok({ ok: true });
-    }
-    if (d.op === "ai") {
-      if (r.status !== "finished" && r.status !== "closed")
-        throw Error("Hãy kết thúc trò chơi trước.");
-      if (!account && !aggregate(r).some(q => q.total > 0)) throw Error("Phòng cần có ít nhất một bài nộp để phân tích.");
-      return ok(
-        await generate("analysis", JSON.stringify(aggregate(r)), owner),
-      );
     }
     if (d.op === "control")
       await mutate(r.id, (x) => control(x, d.action, d.who, d.index));

@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { defaults, outcomes, matches } from "../simulation";
+import { colors, defaults, outcomes, matches } from "../simulation";
 import { makeQuestion, modes } from "../questions";
-import { config as configSchema, lab } from "../schema";
+import { config as configSchema, question, lab } from "../schema";
 import { quota } from "./store";
 const base =
   "Trợ lý giáo viên Toán 6 Việt Nam. Chỉ Bài 42–43: kết quả có thể, sự kiện, xác suất thực nghiệm k/n khi n>0. Không tự bịa lượt thử. Chỉ JSON. ";
@@ -14,9 +14,9 @@ const spec = z
           .object({
             lab,
             mode: z.enum(modes),
-            trials: z.number().int().min(1).max(100),
-            variant: z.number().int().min(0).max(99),
-            config: configSchema.optional(),
+            trials: z.number().int().min(1).max(100).default(1),
+            variant: z.number().int().min(0).max(99).default(0),
+            config: z.object({lab:lab.optional(),pair:z.boolean().optional(),choice:z.number().optional(),sectors: z.array(z.object({label:z.string(),weight:z.number(),color:z.string().optional()})).min(2).max(12).optional()}).optional(),
             event: z
               .object({
                 op: z.enum([
@@ -29,7 +29,7 @@ const spec = z
                   "thuộc",
                   "khác",
                 ]),
-                target: z.string().min(1).max(80),
+                target: z.union([z.string().max(80), z.number().finite()]).transform(String).optional(),
               })
               .optional(),
           })
@@ -79,6 +79,15 @@ export async function generate(
         ? "Phân tích số liệu tổng hợp, tránh suy đoán nguyên nhân. Schema {strengths:string,errors:string[] tối đa 3,activity:string}."
         : (kind === "question" ? "Tạo một câu. " : "Tạo trò chơi. ") +
           "Chọn cấu hình theo yêu cầu. Schema {title:string,questions:[{lab:dice|coin|spinner|balls|rps|doors,mode:select|event|count|probability|table|compare|error|adjust|possible|impossible|classify,trials:1..100,variant:0..99}]}. adjust chỉ dùng balls. Có thể thêm config {lab,pair:boolean,sectors:[{label,weight:1..99,color:hex}],choice:0} và event {op: =|chẵn|lẻ|nguyên tố|>|<|thuộc|khác,target:string}. Hai xúc xắc theo tổng 2..12. Túi rút có hoàn lại; vùng quay có trọng số. Nội dung ngoài phạm vi trả {}.";
+  const examples = JSON.stringify({title:"Thám tử xác suất",questions:[
+    {lab:"dice",mode:"select",event:{op:"nguyên tố"}},
+    {lab:"dice",mode:"event",event:{op:">",target:4}},
+    {lab:"balls",mode:"count",trials:10,config:{sectors:[{label:"Đỏ",weight:3},{label:"Xanh",weight:2}]},event:{op:"=",target:"Đỏ"}},
+    {lab:"spinner",mode:"table",trials:20,config:{sectors:[{label:"A",weight:1},{label:"B",weight:2},{label:"C",weight:1}]}},
+    {lab:"coin",mode:"probability",trials:20,event:{op:"=",target:"Ngửa"}},
+    {lab:"dice",mode:"probability",trials:15,config:{pair:true},event:{op:">",target:7}}
+  ]});
+  let correction = "";
   for (let attempt = 0; attempt < 2; attempt++) {
     await quota(
       "ai-min" + owner,
@@ -109,9 +118,9 @@ export async function generate(
               role: "system",
               content:
                 base +
-                instruct +
+                instruct + ((kind === "game" || kind === "question") ? " Ví dụ JSON hợp lệ. Điều chỉnh theo đề người dùng: " + examples : "") +
                 (attempt
-                  ? " Sửa cấu trúc JSON ở lần trước. Tuân thủ đúng schema."
+                  ? " Tạo lại JSON theo schema. Lỗi lần trước: " + correction
                   : ""),
             },
             { role: "user", content: input.slice(0, 5000) },
@@ -144,28 +153,32 @@ export async function generate(
         value = {
           title: g.title,
           questions: g.questions.map((s, i) => {
-            const c = s.config ?? defaults(s.lab);
-            if (c.lab !== s.lab) throw Error();
-            if (s.event) {
-              const { op, target } = s.event;
+            const initial = defaults(s.lab);
+            const c = configSchema.parse({...initial,...s.config,sectors:s.config?.sectors?.map((v,j)=>({...v,color:v.color ?? initial.sectors.find(x=>x.label===v.label)?.color ?? colors[j%colors.length]})) ?? initial.sectors});
+            const event = s.event ? {...s.event,target:s.event.target ?? ""} : undefined;
+            if (c.lab !== s.lab) throw Error("config.lab khác lab ở câu " + (i+1));
+            if (event) {
+              const { op, target } = event;
+              if (!target.trim() && !["nguyên tố","chẵn","lẻ"].includes(op)) throw Error("Thiếu event.target ở câu " + (i+1));
               if (c.lab !== "dice" && !["=", "thuộc", "khác"].includes(op))
-                throw Error();
+                throw Error("Sự kiện không phù hợp với mô hình ở câu " + (i+1));
               if (!outcomes(c).some((v) => matches(v, op, target)))
-                throw Error();
+                throw Error("Sự kiện không phù hợp với mô hình ở câu " + (i+1));
             }
-            return {
-              ...makeQuestion(c, s.mode, s.trials, s.variant, s.event),
+            return question.parse({
+              ...makeQuestion(c, s.mode, s.trials, s.variant, event),
               id: "ai-" + i,
-            };
+            });
           }),
         };
       }
       if (cache.size > 100) cache.clear();
       cache.set(key, { at: Date.now(), value });
       return value;
-    } catch {
+    } catch (e) {
+      correction = e instanceof z.ZodError ? e.issues.slice(0,3).map(x=>x.path.join(".")+" ("+x.code+")").join(", ") : e instanceof SyntaxError ? "JSON chưa hợp lệ" : e instanceof Error ? e.message.slice(0,160) : "Sai cấu hình";
       if (attempt)
-        throw Error("AI trả cấu hình ngoài phạm vi hoặc sai định dạng.");
+        throw Error("AI trả cấu hình chưa hợp lệ: " + correction);
     }
   }
 }

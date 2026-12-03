@@ -51,3 +51,24 @@ it("dùng cấu hình hợp lệ để dựng câu hỏi", async () => {
   );
   expect(g).toMatchObject({ questions: [{ mode: "probability", n: 20 }] });
 });
+
+it("dựng đủ sáu câu Thám tử xác suất từ cấu hình rút gọn", async () => {
+  const questions = [
+    {lab:"dice",mode:"select",event:{op:"nguyên tố"}},
+    {lab:"dice",mode:"event",event:{op:">",target:4}},
+    {lab:"balls",mode:"count",trials:10,config:{sectors:[{label:"Đỏ",weight:3},{label:"Xanh",weight:2}]},event:{op:"=",target:"Đỏ"}},
+    {lab:"spinner",mode:"table",trials:20,config:{sectors:[{label:"A",weight:1},{label:"B",weight:2},{label:"C",weight:1}]}},
+    {lab:"coin",mode:"probability",trials:20,event:{op:"=",target:"Ngửa"}},
+    {lab:"dice",mode:"probability",trials:15,config:{pair:true},event:{op:">",target:7}}
+  ];
+  const content = JSON.stringify({title:"Thám tử xác suất",questions});
+  const f = vi.fn(async()=>Response.json({choices:[{message:{content}}]}));
+  const result = await generate("game","Thám tử xác suất","six",f);
+  expect(f).toHaveBeenCalledTimes(1);
+  expect(result).toMatchObject({questions:[
+    {op:"nguyên tố",mode:"select"},{op:">",target:"4",n:1},
+    {n:10,config:{sectors:[{weight:3},{weight:2}]}},
+    {n:20,config:{sectors:[{weight:1},{weight:2},{weight:1}]}},
+    {n:20,target:"Ngửa"},{n:15,op:">",target:"7",config:{pair:true}}
+  ]});
+});

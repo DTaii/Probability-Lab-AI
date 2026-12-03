@@ -1,0 +1,7 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 116" role="img" aria-label="Oẳn tù tì"><defs>
+ <linearGradient id="top" x2=".8" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#eff8ff"/><stop offset="1" stop-color="#bedbff"/></linearGradient>
+ <linearGradient id="white" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e3eeff"/></linearGradient>
+ <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4689ff"/><stop offset="1" stop-color="#2759d7"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff2b3"/><stop offset=".48" stop-color="#ffd26d"/><stop offset="1" stop-color="#e9a138"/></linearGradient>
+ <pattern id="paper" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#97b8e9" opacity=".17" stroke-width=".9"/></pattern>
+</defs><ellipse cx="101" cy="100" rx="49" ry="5" fill="#90add7" opacity=".18"/><g transform="translate(104 62) scale(1.08)"><g stroke="#3a5d8e" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(-27 5) rotate(-20)"><path d="M-14 11q-8-5-8-14l1-10q0-5 5-4 0-7 6-5 3-4 7 0 5-3 8 3l2 9q6-6 9-2 2 2-1 7l-9 15v7h-20Z" fill="url(#top)"/><path d="m-16-15 1 10m6-15 1 13m7-13 1 12m6-11 1 8" fill="none"/></g><g transform="translate(21 -1) rotate(14)"><path d="M-13 11q-9-6-12-17-1-6 4-5l8 8-4-26q0-6 5-5l7 22-1-28q1-7 6-4l3 28 4-22q3-6 7-2l-2 28 5-15q3-5 6-1l-5 30q-1 6-8 13v9h-23Z" fill="#fff0c2"/><path d="M-12-2q10 1 10 10" fill="none"/></g></g></g></svg>

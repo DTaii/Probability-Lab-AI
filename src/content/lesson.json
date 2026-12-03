@@ -1,0 +1,26 @@
+[
+  {
+    "title": "Điều gì sẽ xảy ra khi gieo xúc xắc?",
+    "text": "Mời cả lớp dự đoán mặt trên cùng rồi gieo thử. Có ai biết chắc kết quả của lần tiếp theo không?"
+  },
+  {
+    "title": "Những kết quả nào có thể xuất hiện?",
+    "text": "Liệt kê các mặt của xúc xắc trước khi gieo. Sau vài lượt, hãy tìm một mặt có thể xuất hiện dù lớp chưa quan sát thấy."
+  },
+  {
+    "title": "Sự kiện có xảy ra không?",
+    "text": "Chọn sự kiện “số chấm là số chẵn”. Gieo một lần, đọc số chấm rồi giải thích vì sao kết quả ấy thỏa mãn hoặc không thỏa mãn điều kiện."
+  },
+  {
+    "title": "Ghi lại nhiều lần thử",
+    "text": "Quay 20 lần. Đếm số lần từng kết quả xuất hiện rồi kiểm tra tổng các số đếm có bằng số lượt quay không."
+  },
+  {
+    "title": "Tính xác suất thực nghiệm",
+    "text": "Lấy số lần sự kiện xảy ra chia cho tổng số lần thử của cùng một phiên. Viết kết quả dưới dạng phân số và phần trăm. Cần ít nhất một lần thử để tính."
+  },
+  {
+    "title": "Hai nhóm có thể cùng đúng không?",
+    "text": "Hai nhóm cùng thực hiện một thí nghiệm rồi so sánh hai bảng. Mỗi nhóm hãy dùng số liệu của mình để giải thích vì sao hai xác suất thực nghiệm có thể khác nhau."
+  }
+]

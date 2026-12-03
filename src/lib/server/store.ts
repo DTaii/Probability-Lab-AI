@@ -90,7 +90,16 @@ export async function createRoom(owner: string, g: Game) {
         .from("rooms")
         .insert({ id, owner, code, invite, expires, revision, body: r });
       if (error?.code === "23505") continue;
-      if (error) throw Error("Không lưu được phòng.");
+      if (error) {
+        if (error.code === "23503" && error.message.includes("rooms_owner_fkey"))
+          throw Error("Supabase vẫn yêu cầu tài khoản cho chủ phòng. Chạy migration 003_browser_organizers.sql trên project đang nối với Vercel, rồi tạo lại phòng.");
+        if (error.code === "42501")
+          throw Error("Supabase từ chối ghi bảng rooms (42501). Kiểm tra quyền service_role và khóa server trên Vercel.");
+        if (["42P01", "PGRST205"].includes(error.code))
+          throw Error("Supabase chưa tìm thấy bảng rooms. Kiểm tra project và chạy các migration theo thứ tự 001, 002, 003.");
+        const code = /^[a-z0-9]{3,12}$/i.test(error.code) ? error.code : "kết nối";
+        throw Error("Không lưu được phòng trên Supabase (mã " + code + ").");
+      }
     } else {
       try {
         db()

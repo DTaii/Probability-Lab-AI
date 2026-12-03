@@ -101,11 +101,7 @@ export async function POST(req: NextRequest) {
       return ok({ ...view(r, player(r, session)), signal: r.invite });
     }
     const account = await teacher();
-    if (!account && ["ai", "settings", "logout"].includes(d.op))
-      return NextResponse.json(
-        { error: "Vui lòng đăng nhập giáo viên." },
-        { status: 401 },
-      );
+    if (!account && d.op === "ai" && d.action !== "analysis") return NextResponse.json({error:"Chức năng gọi AI này cần tài khoản giáo viên."},{status:401});
     const owner = account || await browserOrganizer();
     if (d.op === "logout") {
       jar.delete("lab_teacher_v2");
@@ -161,6 +157,7 @@ export async function POST(req: NextRequest) {
     if (d.op === "ai") {
       if (r.status !== "finished" && r.status !== "closed")
         throw Error("Hãy kết thúc trò chơi trước.");
+      if (!account && !aggregate(r).some(q => q.total > 0)) throw Error("Phòng cần có ít nhất một bài nộp để phân tích.");
       return ok(
         await generate("analysis", JSON.stringify(aggregate(r)), owner),
       );
